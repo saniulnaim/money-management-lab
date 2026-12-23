@@ -1,0 +1,15 @@
+# ---- Secrets: never commit ----
+backend/src/StripeLab.Api/appsettings.Development.json
+*.env
+.env*
+# personal notes that contain the restricted key
+week-03-workshop-checklist-details.docx
+
+# ---- Office temp/lock files ----
+~$*
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

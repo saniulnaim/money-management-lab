@@ -1,0 +1,142 @@
+<header class="page-header">
+  <p class="eyebrow">Part A · Step 2</p>
+  <h1>Fund the Issuing balance</h1>
+  <p class="lead">
+    Cards spend from the <strong>Issuing balance</strong>, not your payments balance. Add test money here so
+    later authorizations don't fail with <code>insufficient_funds</code>.
+  </p>
+</header>
+
+<app-key-permissions [permissions]="permissions()" [editUrl]="permissionsEditUrl()" />
+
+<ng-template #missingPerms let-err>
+  @if (err.missingPermissions.length > 0) {
+    <div class="perm-list">
+      Enable on your key:
+      @for (p of err.missingPermissions; track p.code) {
+        <strong>{{ p.name }}</strong> <code>({{ p.code }})</code>
+      }
+    </div>
+    <a [href]="err.permissionsEditUrl" target="_blank" rel="noopener">Edit key permissions ↗</a>
+  }
+</ng-template>
+
+<div class="grid">
+  <!-- Balance -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Issuing balance</h2>
+      <button type="button" class="btn ghost" (click)="loadBalance()" [disabled]="balanceLoading()">
+        {{ balanceLoading() ? 'Loading…' : 'Refresh' }}
+      </button>
+    </div>
+
+    @if (balanceError(); as err) {
+      <div class="alert error">
+        <strong>{{ err.message }}</strong>
+        <ng-container *ngTemplateOutlet="missingPerms; context: { $implicit: err }" />
+      </div>
+    } @else if (balance(); as b) {
+      @for (m of b.available; track m.currency) {
+        <p class="balance">{{ toMajor(m.amount) | currency: m.currency.toUpperCase() }}</p>
+        <p class="muted">Available · {{ m.currency.toUpperCase() }}</p>
+      } @empty {
+        <p class="balance">$0.00</p>
+        <p class="muted">No Issuing funds yet</p>
+      }
+    }
+  </section>
+
+  <!-- Form -->
+  <section class="card">
+    <h2>New test top-up</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="amount">Amount (USD)</label>
+      <div class="input-prefix">
+        <span>$</span>
+        <input id="amount" type="number" step="0.01" min="1" max="100000" formControlName="amountDollars" />
+      </div>
+      @if (form.controls.amountDollars.touched && form.controls.amountDollars.invalid) {
+        <p class="field-error">Enter an amount between $1 and $100,000.</p>
+      }
+      <p class="hint">Sent to Stripe in cents: {{ (form.controls.amountDollars.value || 0) * 100 | number: '1.0-0' }}</p>
+
+      <label for="description">Description</label>
+      <input id="description" type="text" maxlength="200" formControlName="description" />
+
+      <button type="submit" class="btn primary" [disabled]="submitting()">
+        {{ submitting() ? 'Creating top-up…' : 'Add funds' }}
+      </button>
+    </form>
+
+    @if (lastCreated(); as t) {
+      <div class="alert success">
+        Top-up <code>{{ t.stripeTopUpId }}</code> created — status <strong>{{ t.status }}</strong>.
+      </div>
+    }
+    @if (submitError(); as err) {
+      <div class="alert error">
+        <strong>{{ err.message }}</strong>
+        @for (d of err.details; track d) {
+          <div>{{ d }}</div>
+        }
+        <ng-container *ngTemplateOutlet="missingPerms; context: { $implicit: err }" />
+        @if (err.stripeRequestLogUrl && err.missingPermissions.length === 0) {
+          <a [href]="err.stripeRequestLogUrl" target="_blank" rel="noopener">View request in Stripe logs</a>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- History -->
+<section class="card">
+  <div class="card-head">
+    <h2>Top-up history</h2>
+    <button type="button" class="btn ghost" (click)="loadTopUps()" [disabled]="listLoading()">
+      {{ listLoading() ? 'Loading…' : 'Reload' }}
+    </button>
+  </div>
+
+  @if (listError(); as err) {
+    <div class="alert error">
+      <strong>{{ err.message }}</strong>
+      <ng-container *ngTemplateOutlet="missingPerms; context: { $implicit: err }" />
+    </div>
+  }
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Created</th>
+          <th>Stripe ID</th>
+          <th>Description</th>
+          <th class="num">Amount</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of topUps(); track t.id) {
+          <tr>
+            <td>{{ t.createdAt | date: 'medium' }}</td>
+            <td><code>{{ t.stripeTopUpId }}</code></td>
+            <td>{{ t.description ?? '—' }}</td>
+            <td class="num">{{ toMajor(t.amount) | currency: t.currency.toUpperCase() }}</td>
+            <td><span [class]="'badge ' + t.status">{{ t.status }}</span></td>
+            <td class="num">
+              <button type="button" class="btn ghost small" (click)="refresh(t)" [disabled]="refreshingId() === t.id">
+                {{ refreshingId() === t.id ? '…' : 'Sync' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="muted center">No top-ups yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

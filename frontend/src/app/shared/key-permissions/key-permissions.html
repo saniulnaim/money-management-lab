@@ -1,0 +1,33 @@
+<section class="card" [class.has-missing]="missingCount() > 0">
+  <div class="head">
+    <div>
+      <h2>Restricted key permissions</h2>
+      <p class="sub">This page needs these permissions on your <code>rk_test_…</code> key.</p>
+    </div>
+    <a class="btn" [class.primary]="missingCount() > 0" [href]="link()" target="_blank" rel="noopener">
+      Edit key permissions ↗
+    </a>
+  </div>
+
+  @if (missingCount() > 0) {
+    <p class="warn">
+      Stripe rejected {{ missingCount() === 1 ? 'a request' : 'some requests' }}. Enable the
+      <strong>missing</strong> permission{{ missingCount() === 1 ? '' : 's' }} below in the Dashboard, save,
+      then refresh this page.
+    </p>
+  }
+
+  <ul>
+    @for (p of permissions(); track p.code) {
+      <li [class]="p.state">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="text">
+          <span class="name">{{ p.name }}</span>
+          <code>{{ p.code }}</code>
+          <span class="used">{{ p.usedFor }}</span>
+        </div>
+        <span class="state">{{ label(p.state) }}</span>
+      </li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StripeLab.Api/StripeLab.Api.csproj" />
+    <Project Path="src/StripeLab.Application/StripeLab.Application.csproj" />
+    <Project Path="src/StripeLab.Domain/StripeLab.Domain.csproj" />
+    <Project Path="src/StripeLab.Infrastructure/StripeLab.Infrastructure.csproj" />
+  </Folder>
+</Solution>
