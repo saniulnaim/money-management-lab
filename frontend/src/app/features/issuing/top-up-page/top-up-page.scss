@@ -26,13 +26,39 @@
   color: var(--text-muted);
 }
 
+/* Page body: main content on the left, permissions card on the right */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    .side {
+      order: -1; // on narrow screens show permissions first
+      position: static;
+    }
+  }
+}
+
+.main {
+  min-width: 0;
+}
+
+.side {
+  position: sticky;
+  top: 16px;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) minmax(320px, 2fr);
+  grid-template-columns: minmax(220px, 1fr) minmax(300px, 2fr);
   gap: 16px;
   margin-bottom: 16px;
 
-  @media (max-width: 760px) {
+  @media (max-width: 900px) {
     grid-template-columns: 1fr;
   }
 }

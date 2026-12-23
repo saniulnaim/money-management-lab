@@ -7,8 +7,6 @@
   </p>
 </header>
 
-<app-key-permissions [permissions]="permissions()" [editUrl]="permissionsEditUrl()" />
-
 <ng-template #missingPerms let-err>
   @if (err.missingPermissions.length > 0) {
     <div class="perm-list">
@@ -21,6 +19,8 @@
   }
 </ng-template>
 
+<div class="layout">
+<div class="main">
 <div class="grid">
   <!-- Balance -->
   <section class="card">
@@ -140,3 +140,10 @@
     </table>
   </div>
 </section>
+</div>
+
+<!-- Right side: what the restricted key needs for this page -->
+<aside class="side">
+  <app-key-permissions [permissions]="permissions()" [editUrl]="permissionsEditUrl()" />
+</aside>
+</div>

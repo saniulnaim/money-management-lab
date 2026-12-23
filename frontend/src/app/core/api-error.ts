@@ -42,7 +42,18 @@ export function toApiError(err: unknown): ApiError {
     };
   }
 
-  const body = err.error as ProblemDetails | null;
+  const body = (typeof err.error === 'object' ? err.error : null) as ProblemDetails | null;
+
+  // 502/503/504 without a ProblemDetails body = the Angular dev proxy could not reach the API.
+  if ([502, 503, 504].includes(err.status) && !body?.title) {
+    return {
+      status: err.status,
+      message: 'Cannot reach the backend. Is the API running on http://localhost:5000?',
+      details: [`Dev proxy returned ${err.status} ${err.statusText}`],
+      missingPermissions: [],
+    };
+  }
+
   const details = body?.errors ? Object.values(body.errors).flat() : [];
   const missingPermissions = body?.missingPermissions ?? [];
   if (body?.stripeErrorCode && missingPermissions.length === 0) details.push(`Stripe code: ${body.stripeErrorCode}`);
